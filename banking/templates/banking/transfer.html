@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | Banking System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f4f6f9;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #123b5d;
+            font-size: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #123b5d;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d527c;
+        }
+
+        .errors {
+            color: #b91c1c;
+            margin-top: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #123b5d;
+        }
+
+        .info {
+            padding: 12px;
+            background: #eff6ff;
+            border-radius: 6px;
+            color: #1e40af;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>{{ page_title }}</h1>
+
+        <p class="info">
+            Choose your source savings account, transfer method,
+            and recipient information. The amount will be deducted
+            from your selected savings account.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <label for="{{ form.sender_account.id_for_label }}">
+                Source Savings Account
+            </label>
+            {{ form.sender_account }}
+            <div class="errors">
+                {{ form.sender_account.errors }}
+            </div>
+
+            <label for="{{ form.transfer_type.id_for_label }}">
+                Transfer Method
+            </label>
+            {{ form.transfer_type }}
+            <div class="errors">
+                {{ form.transfer_type.errors }}
+            </div>
+
+            <label for="{{ form.recipient_name.id_for_label }}">
+                Recipient Name
+            </label>
+            {{ form.recipient_name }}
+            <div class="errors">
+                {{ form.recipient_name.errors }}
+            </div>
+
+            <label for="{{ form.recipient_account_number.id_for_label }}">
+                Recipient Account Number
+            </label>
+            {{ form.recipient_account_number }}
+            <div class="errors">
+                {{ form.recipient_account_number.errors }}
+            </div>
+
+            <label for="{{ form.amount.id_for_label }}">
+                Amount (PHP)
+            </label>
+            {{ form.amount }}
+            <div class="errors">
+                {{ form.amount.errors }}
+            </div>
+
+            <button type="submit">Confirm Transfer</button>
+        </form>
+
+        <a class="back" href="{% url 'customer_dashboard' %}">
+            Back to Dashboard
+        </a>
+    </main>
+</body>
+</html>

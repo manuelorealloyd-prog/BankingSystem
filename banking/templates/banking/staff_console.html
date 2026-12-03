@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff &amp; Admin Console</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        header a {
+            color: #d7e5ef;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        input, select, button {
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+        }
+
+        button {
+            background: #123b5d;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-approve {
+            background: #15803d;
+        }
+
+        .btn-reject {
+            background: #b91c1c;
+        }
+
+        .inline-form {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+
+        .grid-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .notice {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message {
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .message-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            main {
+                padding: 0 12px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>Staff &amp; Admin Console</h1>
+            <p style="margin: 4px 0 0; font-size: 13px; color: #d7e5ef;">
+                Loan Review, Deposit Verification, User Management &amp; Audit Trail
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <a href="{% url 'customer_dashboard' %}">Customer Dashboard</a>
+            <a href="{% url 'export_pdf' %}">Export PDF Report</a>
+            <a href="{% url 'export_excel' %}">Export Excel Report</a>
+            <a href="{% url 'export_audit_excel' %}">Export Audit Excel</a>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div style="margin-bottom: 18px;">
+                {% for message in messages %}
+                    <div class="message {% if 'error' in message.tags %}message-error{% else %}message-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="section">
+            <h2>Pending Loan Applications</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Requested</th>
+                        <th>Term</th>
+                        <th>Requirement</th>
+                        <th>Purpose</th>
+                        <th>Review Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for app in pending_applications %}
+                        <tr>
+                            <td>#{{ app.id }}</td>
+                            <td>{{ app.client.full_name }}</td>
+                            <td>₱{{ app.requested_amount|floatformat:2 }}</td>
+                            <td>{{ app.term_months }} months</td>
+
+                            <td>
+                                {% if app.requirements_document %}
+                                    <a href="{{ app.requirements_document.url }}" target="_blank">
+                                        View File
+                                    </a>
+                                {% else %}
+                                    No file
+                                {% endif %}
+                            </td>
+
+                            <td>{{ app.purpose }}</td>
+
+                            <td>
+                                <form method="post" class="inline-form">
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="action_type"
+                                        value="review_loan"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="application_id"
+                                        value="{{ app.id }}"
+                                    >
+
+                                    <input
+                                        type="text"
+                                        name="review_notes"
+                                        placeholder="Review notes..."
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="APPROVED"
+                                        class="btn-approve"
+                                    >
+                                        Approve
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="REJECTED"
+                                        class="btn-reject"
+                                    >
+                                        Reject
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">No pending loan applications.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Pending Cash Deposit Requests</h2>
+
+            <div class="notice">
+                Verify that the cash has actually been received before approving
+                a deposit. Approving a request credits the customer's savings
+                account. Rejecting a request does not change the balance.
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Account Number</th>
+                        <th>Amount</th>
+                        <th>Requested By</th>
+                        <th>Date Requested</th>
+                        <th>Review Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for deposit in pending_deposits %}
+                        <tr>
+                            <td>{{ deposit.reference_number }}</td>
+                            <td>{{ deposit.account.client.full_name }}</td>
+                            <td>{{ deposit.account.account_number }}</td>
+                            <td>₱{{ deposit.amount|floatformat:2 }}</td>
+
+                            <td>
+                                {{ deposit.requested_by.username|default:"Unknown" }}
+                            </td>
+
+                            <td>
+                                {{ deposit.created_at|date:"M d, Y H:i" }}
+                            </td>
+
+                            <td>
+                                <form method="post" class="inline-form">
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="action_type"
+                                        value="review_deposit"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="deposit_id"
+                                        value="{{ deposit.id }}"
+                                    >
+
+                                    <input
+                                        type="text"
+                                        name="review_notes"
+                                        placeholder="Review notes..."
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="APPROVED"
+                                        class="btn-approve"
+                                    >
+                                        Approve
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        name="decision"
+                                        value="REJECTED"
+                                        class="btn-reject"
+                                    >
+                                        Reject
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                No pending cash deposit requests.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>User Management</h2>
+
+            <form method="post" class="grid-form">
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="action_type"
+                    value="create_user"
+                >
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Username"
+                    required
+                >
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                >
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    required
+                >
+
+                <select name="role">
+                    <option value="borrower">Borrower</option>
+                    <option value="staff">Staff / Loan Officer</option>
+                    <option value="admin">Admin</option>
+                </select>
+
+                <button type="submit">Create User</button>
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Staff</th>
+                        <th>Superuser</th>
+                        <th>Active</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.email|default:"—" }}</td>
+                            <td>{{ u.is_staff|yesno:"Yes,No" }}</td>
+                            <td>{{ u.is_superuser|yesno:"Yes,No" }}</td>
+                            <td>{{ u.is_active|yesno:"Active,Inactive" }}</td>
+
+                            <td>
+                                {% if u.pk != request.user.pk %}
+                                    <form method="post" class="inline-form">
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="hidden"
+                                            name="action_type"
+                                            value="toggle_user_active"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="user_id"
+                                            value="{{ u.pk }}"
+                                        >
+
+                                        <button type="submit">
+                                            {% if u.is_active %}
+                                                Deactivate
+                                            {% else %}
+                                                Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span>Current User</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Recent Audit Logs</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                            <td>{{ log.user.username|default:"SYSTEM" }}</td>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.details }}</td>
+                            <td>{{ log.ip_address|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">No audit logs recorded yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

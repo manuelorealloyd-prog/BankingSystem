@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Dashboard</title>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        header {
+            background: #123b5d;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #d7e5ef;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link-btn {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-logout {
+            background: #b91c1c;
+        }
+
+        .nav-logout:hover {
+            background: #991b1b;
+        }
+
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 5px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card, .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .amount {
+            font-size: 25px;
+            font-weight: bold;
+            color: #123b5d;
+            overflow-wrap: anywhere;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        #loan-repayments {
+            scroll-margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            font-size: 12px;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 12px 0;
+        }
+
+        .account {
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .account p {
+            margin: 6px 0;
+        }
+
+        .btn-pdf {
+            display: inline-block;
+            background: #0b2545;
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            margin: 8px 0 12px;
+        }
+
+        .btn-pdf:hover {
+            background: #134074;
+        }
+
+        .pay-form {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            margin: 0;
+        }
+
+        .pay-form input {
+            width: 115px;
+            padding: 7px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .btn-pay {
+            background: #15803d;
+            color: #ffffff;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-pay:hover {
+            background: #166534;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .action-buttons a {
+            display: inline-block;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .btn-deposit {
+            background: #123b5d;
+        }
+
+        .btn-withdraw {
+            background: #b45309;
+        }
+
+        .btn-transfer {
+            background: #7c3aed;
+        }
+
+        .btn-loan {
+            background: #15803d;
+        }
+
+        .btn-profile {
+            background: #334155;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .message-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            main {
+                margin-top: 20px;
+                padding: 0 12px;
+            }
+
+            .card, .section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>Banking System</h1>
+            <p>Customer Dashboard</p>
+        </div>
+
+        <div class="header-actions">
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-link-btn nav-logout">
+                    Log Out
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div style="margin-bottom: 20px;">
+                {% for message in messages %}
+                    <div class="message {% if 'error' in message.tags %}message-error{% else %}message-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if client %}
+            <div class="welcome">
+                <h2>Welcome, {{ client.full_name }}</h2>
+                <p>Here's an overview of your banking information.</p>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{% url 'deposit_savings' %}" class="btn-deposit">
+                    Deposit Money
+                </a>
+
+                <a href="{% url 'withdraw_savings' %}" class="btn-withdraw">
+                    Withdraw Money
+                </a>
+
+                <a href="{% url 'transfer_money' %}" class="btn-transfer">
+                    Transfer Money
+                </a>
+
+                <a href="{% url 'apply_loan' %}" class="btn-loan">
+                    Apply for a Loan
+                </a>
+
+                <a href="{% url 'client_profile' %}" class="btn-profile">
+                    Client Profile &amp; ID
+                </a>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Savings Balance</h3>
+                    <div class="amount">₱{{ total_balance|floatformat:2 }}</div>
+                </div>
+
+                <div class="card">
+                    <h3>Savings Accounts</h3>
+                    <div class="amount">{{ savings_accounts|length }}</div>
+                </div>
+
+                <div class="card">
+                    <h3>Loan Applications</h3>
+                    <div class="amount">{{ loan_applications|length }}</div>
+                </div>
+
+                <div class="card">
+                    <h3>Active Loans</h3>
+                    <div class="amount">{{ active_loans.count }}</div>
+                </div>
+
+                <div class="card">
+                    <h3>Paid Loans</h3>
+                    <div class="amount">{{ paid_loans.count }}</div>
+                </div>
+
+                <div class="card">
+                    <h3>Daily Savings Interest Rate</h3>
+
+                    {% if daily_interest_rate != None %}
+                        <div class="amount">
+                            {{ daily_interest_rate|floatformat:4 }}%
+                        </div>
+                        <small>
+                            Annual rate:
+                            {{ daily_interest_annual_rate|floatformat:2 }}%
+                        </small>
+                    {% else %}
+                        <div class="amount">Not posted</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <section class="section">
+                <h2>My Savings Accounts</h2>
+
+                {% for account in savings_accounts %}
+                    <div class="account">
+                        <p><strong>Account Number:</strong> {{ account.account_number }}</p>
+                        <p><strong>Balance:</strong> ₱{{ account.balance|floatformat:2 }}</p>
+                        <p><strong>Created:</strong> {{ account.created_at|date:"M d, Y" }}</p>
+                    </div>
+                {% empty %}
+                    <p class="empty">You don't have any savings accounts yet.</p>
+                {% endfor %}
+            </section>
+
+            <section class="section">
+                <h2>Recent Transactions</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reference Number</th>
+                            <th>Account</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transaction in recent_transactions %}
+                            <tr>
+                                <td>{{ transaction.reference_number }}</td>
+                                <td>{{ transaction.account.account_number }}</td>
+                                <td>{{ transaction.get_transaction_type_display }}</td>
+                                <td>₱{{ transaction.amount|floatformat:2 }}</td>
+                                <td>{{ transaction.transaction_date|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">No transactions available.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="section">
+                <h2>My Loan Applications</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Requested Amount</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Date Applied</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for application in loan_applications %}
+                            <tr>
+                                <td>#{{ application.id }}</td>
+                                <td>₱{{ application.requested_amount|floatformat:2 }}</td>
+                                <td>{{ application.purpose|truncatechars:50 }}</td>
+                                <td>
+                                    <span class="status">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ application.application_date|date:"M d, Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">No loan applications available.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="section" id="loan-repayments">
+                <h2>My Loans and Repayments</h2>
+
+                {% for loan in loans %}
+                    <div class="account">
+                        <p><strong>Loan ID:</strong> #{{ loan.id }}</p>
+                        <p><strong>Principal:</strong> ₱{{ loan.principal|floatformat:2 }}</p>
+                        <p><strong>Outstanding Balance:</strong> ₱{{ loan.outstanding_balance|floatformat:2 }}</p>
+                        <p><strong>Interest Rate:</strong> {{ loan.annual_interest_rate }}%</p>
+                        <p><strong>Term:</strong> {{ loan.term_months }} months</p>
+                        <p><strong>Status:</strong> {{ loan.get_status_display }}</p>
+
+                        {% if loan.application.status == "APPROVED" %}
+                            <a href="{% url 'loan_agreement_pdf' loan.id %}" class="btn-pdf">
+                                Download Agreement PDF
+                            </a>
+                        {% endif %}
+
+                        <h3>Repayment Schedule</h3>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Installment</th>
+                                    <th>Due Date</th>
+                                    <th>Amount Due</th>
+                                    <th>Amount Paid</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for installment in loan.repayment_schedule.all %}
+                                    <tr>
+                                        <td>{{ installment.installment_number }}</td>
+                                        <td>{{ installment.due_date|date:"M d, Y" }}</td>
+                                        <td>₱{{ installment.amount_due|floatformat:2 }}</td>
+                                        <td>₱{{ installment.amount_paid|floatformat:2 }}</td>
+                                        <td>{{ installment.get_status_display }}</td>
+                                        <td>
+                                            {% if installment.status != "PAID" and loan.status == "ACTIVE" %}
+                                                <form class="pay-form" method="post" action="{% url 'pay_loan_installment' installment.id %}">
+                                                    {% csrf_token %}
+
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        min="0.01"
+                                                        name="amount"
+                                                        value="{{ installment.amount_due }}"
+                                                        required
+                                                    >
+
+                                                    <button type="submit" class="btn-pay">
+                                                        Pay
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span>—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6">No repayment schedule available.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% empty %}
+                    <p class="empty">You don't have any loans yet.</p>
+                {% endfor %}
+            </section>
+
+            <section class="section">
+                <h2>Recent Notifications</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Category</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for notification in notifications %}
+                            <tr>
+                                <td>{{ notification.get_channel_display }}</td>
+                                <td>{{ notification.get_category_display }}</td>
+                                <td>{{ notification.subject }}</td>
+                                <td>{{ notification.message }}</td>
+                                <td>{{ notification.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">No notifications available.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+        {% else %}
+            <section class="section">
+                <h2>Customer Profile Not Found</h2>
+                <p>
+                    Your login is not linked to a customer profile yet.
+                    Please contact the bank administrator.
+                </p>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        Banking System &copy; {% now "Y" %}
+    </footer>
+
+    <script>
+        window.addEventListener("load", function () {
+            if (window.location.hash === "#loan-repayments") {
+                const repaymentSection = document.getElementById("loan-repayments");
+
+                if (repaymentSection) {
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            repaymentSection.scrollIntoView({
+                                behavior: "auto",
+                                block: "start"
+                            });
+                        });
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | Banking System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f4f6f9;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #123b5d;
+            font-size: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #123b5d;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d527c;
+        }
+
+        .errors {
+            color: #b91c1c;
+            margin-top: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #123b5d;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>{{ page_title }}</h1>
+        <p>Select one of your savings accounts and enter the amount.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label for="{{ form.account.id_for_label }}">Savings Account</label>
+            {{ form.account }}
+            {{ form.account.errors }}
+
+            <label for="{{ form.amount.id_for_label }}">Amount (PHP)</label>
+            {{ form.amount }}
+            {{ form.amount.errors }}
+
+            <button type="submit">Confirm {{ transaction_type }}</button>
+        </form>
+
+        <a class="back" href="{% url 'customer_dashboard' %}">
+            Back to Dashboard
+        </a>
+    </main>
+</body>
+</html>
