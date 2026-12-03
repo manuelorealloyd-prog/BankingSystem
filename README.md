@@ -175,4 +175,4 @@ This Banking Management System was developed as an academic group project to dem
 
 ---
 
-**Banking System — Group Development Project**
+**Banking System - Group Development Project**
